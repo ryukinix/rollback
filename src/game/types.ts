@@ -1,5 +1,22 @@
 export type MakoTheme = 'classic' | 'mako' | 'crimson' | 'amethyst' | 'midnight' | 'gold';
 
+export type AvatarMood = 'neutral' | 'happy' | 'worried' | 'determined' | 'critical';
+
+export interface PendingConsequence {
+  sceneId: string;
+  sceneTitle: string;
+  sceneLocation: string;
+  sceneDay: number;
+  choiceLabel: string;
+  outcomeText: string;
+  effects?: Partial<WorldStats>;
+  addedItem?: ItemId;
+  removedItem?: ItemId;
+  nextSceneId: string;
+  endingId: string | null;
+  mood: AvatarMood;
+}
+
 export interface WorldStats {
   /** Saúde Pública (0-100): controle de surtos, vacinas, hospitais. */
   saude: number;
@@ -15,6 +32,8 @@ export type ItemId =
   | 'cartao_telefonico'
   | 'notas_real'
   | 'guia_ruas'
+  | 'bipe_pager'
+  | 'fita_k7'
   | 'disquete_patch'
   | 'caderno_medico'
   | 'modem_56k'
@@ -60,6 +79,7 @@ export interface GameState {
   lastDeltas: Partial<WorldStats> | null;
   journal: JournalEntry[];
   endingId: string | null;
+  pendingConsequence?: PendingConsequence | null;
 }
 
 export interface Choice {

@@ -327,6 +327,351 @@ body.mako-root {
   color: var(--mako-ink);
 }
 
+/* ==================== STAGE: EVENT ILLUSTRATION + HELENA AVATAR ==================== */
+.rb-stage-grid,
+.rb-title-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 142px;
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+
+.rb-title-stage {
+  max-width: 660px;
+  margin: 0 auto 18px auto;
+}
+
+.rb-stage-frame {
+  position: relative;
+  border: 2px solid rgba(124, 244, 255, 0.35);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #050914;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
+  min-height: 132px;
+}
+
+.rb-stage-tone-positive {
+  border-color: rgba(100, 240, 144, 0.65);
+  box-shadow: 0 0 14px rgba(100, 240, 144, 0.22), inset 0 0 18px rgba(0, 0, 0, 0.7);
+}
+
+.rb-stage-tone-warning {
+  border-color: rgba(255, 217, 102, 0.65);
+  box-shadow: 0 0 14px rgba(255, 217, 102, 0.2), inset 0 0 18px rgba(0, 0, 0, 0.7);
+}
+
+.rb-stage-tone-negative {
+  border-color: rgba(255, 107, 107, 0.75);
+  box-shadow: 0 0 16px rgba(255, 69, 87, 0.28), inset 0 0 18px rgba(0, 0, 0, 0.7);
+}
+
+.rb-stage-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 132px;
+  object-fit: cover;
+}
+
+.rb-stage-stamp {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(4, 9, 20, 0.84);
+  border: 1px solid rgba(124, 244, 255, 0.38);
+  font-family: var(--mako-font-pixel);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--mako-ink-label-hi);
+  pointer-events: none;
+}
+
+.rb-crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.18) 3px,
+    rgba(0, 0, 0, 0.18) 4px
+  );
+}
+
+/* Helena Avatar Card */
+.rb-avatar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border: 2px solid rgba(124, 244, 255, 0.35);
+  border-radius: 6px;
+  background: rgba(5, 12, 28, 0.75);
+}
+
+.rb-avatar-mood-happy {
+  border-color: rgba(100, 240, 144, 0.65);
+}
+
+.rb-avatar-mood-worried {
+  border-color: rgba(255, 217, 102, 0.65);
+}
+
+.rb-avatar-mood-critical {
+  border-color: rgba(255, 107, 107, 0.8);
+}
+
+.rb-avatar-reacting {
+  animation: rb-react-pop 0.45s ease-out;
+}
+
+.rb-avatar-frame {
+  position: relative;
+  width: 100%;
+  max-width: 118px;
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #060c1f;
+}
+
+.rb-avatar-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rb-avatar-meta {
+  width: 100%;
+  text-align: center;
+}
+
+.rb-avatar-name {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--mako-ink);
+  line-height: 1.2;
+}
+
+.rb-avatar-status {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+/* Consequence Phase UI */
+.rb-consequence-window {
+  animation: rb-fade-slide-in 0.28s ease-out;
+}
+
+.rb-action-recap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-left: 3px solid var(--mako-ink-yellow);
+  background: rgba(0, 0, 0, 0.32);
+  border-radius: 0 4px 4px 0;
+}
+
+.rb-action-recap-label {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--mako-ink-yellow);
+}
+
+.rb-action-recap-text {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.9rem;
+  color: var(--mako-ink);
+  font-weight: 700;
+}
+
+.rb-consequence-prose {
+  padding: 6px 2px;
+}
+
+.rb-impact-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.rb-impact-pill {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.rb-impact-pos {
+  color: var(--mako-ink-green);
+  border-color: rgba(100, 240, 144, 0.55);
+}
+
+.rb-impact-neg {
+  color: var(--mako-ink-red);
+  border-color: rgba(255, 107, 107, 0.55);
+}
+
+.rb-impact-item {
+  color: var(--mako-ink-label-hi);
+  border-color: rgba(124, 244, 255, 0.6);
+}
+
+/* ==================== SVG & AVATAR ANIMATIONS ==================== */
+.rb-avatar-breathe {
+  animation: rb-breathe 3.2s ease-in-out infinite;
+  transform-origin: 32px 58px;
+}
+
+.rb-avatar-eyes {
+  animation: rb-eye-blink 4.6s infinite;
+  transform-origin: 32px 26px;
+}
+
+.rb-avatar-talk {
+  animation: rb-talk-mouth 0.36s steps(2, end) infinite;
+  transform-origin: 32px 34px;
+}
+
+.rb-anim-pulse {
+  animation: rb-pulse 2s ease-in-out infinite;
+}
+
+.rb-anim-blink-fast {
+  animation: rb-blink 0.7s steps(2, end) infinite;
+}
+
+.rb-anim-blink-slow {
+  animation: rb-blink 1.8s steps(2, end) infinite;
+}
+
+.rb-anim-sweat {
+  animation: rb-sweat-drop 1.8s ease-in infinite;
+}
+
+.rb-anim-sparkle {
+  animation: rb-sparkle 1.6s ease-in-out infinite;
+}
+
+.rb-anim-rain {
+  animation: rb-rain-fall 0.85s linear infinite;
+}
+
+.rb-anim-flicker {
+  animation: rb-flicker 3.6s linear infinite;
+}
+
+.rb-anim-bob-slow {
+  animation: rb-breathe 2.6s ease-in-out infinite;
+}
+
+.rb-anim-shake-subtle {
+  animation: rb-shake-phone 1.4s ease-in-out infinite;
+  transform-origin: 274px 68px;
+}
+
+.rb-anim-drive {
+  animation: rb-taxi-pass 5.5s linear infinite;
+}
+
+.rb-anim-spin-slow {
+  animation: rb-spin 4s linear infinite;
+  transform-origin: 72px 88px;
+}
+
+@keyframes rb-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
+}
+
+@keyframes rb-eye-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+
+@keyframes rb-talk-mouth {
+  0% { transform: scaleY(1); }
+  50% { transform: scaleY(0.35); }
+}
+
+@keyframes rb-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes rb-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+@keyframes rb-sweat-drop {
+  0% { transform: translateY(-2px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(6px); opacity: 0; }
+}
+
+@keyframes rb-sparkle {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+
+@keyframes rb-rain-fall {
+  0% { transform: translate(4px, -12px); }
+  100% { transform: translate(-8px, 24px); }
+}
+
+@keyframes rb-flicker {
+  0%, 88%, 92%, 96%, 100% { opacity: 1; }
+  90%, 94% { opacity: 0.3; }
+}
+
+@keyframes rb-shake-phone {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  75% { transform: rotate(-3deg); }
+  80% { transform: rotate(3deg); }
+  85% { transform: rotate(-2deg); }
+  90% { transform: rotate(2deg); }
+}
+
+@keyframes rb-taxi-pass {
+  0% { transform: translateX(35px); }
+  100% { transform: translateX(-60px); }
+}
+
+@keyframes rb-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rb-react-pop {
+  0% { transform: scale(0.94); }
+  55% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes rb-fade-slide-in {
+  from { opacity: 0.25; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* Modals */
 .rb-modal-body {
   max-height: 70vh;
@@ -339,8 +684,25 @@ body.mako-root {
 
 .rb-party-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.rb-party-grid .mako-portrait {
+  border: 2px solid var(--mako-border-mid);
+  border-radius: 3px;
+}
+
+@media (max-width: 600px) {
+  .rb-party-grid .mako-character {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .rb-party-grid .mako-portrait {
+    width: 78px;
+    height: 86px;
+  }
 }
 
 .rb-party-stance {
@@ -423,5 +785,28 @@ body.mako-root {
 
   .mako-badge {
     font-size: clamp(1rem, 5vw, 1.4rem);
+  }
+
+  .rb-stage-grid,
+  .rb-title-stage {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .rb-avatar-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 8px 10px;
+  }
+
+  .rb-avatar-frame {
+    width: 68px;
+    max-width: 68px;
+    flex-shrink: 0;
+  }
+
+  .rb-avatar-meta {
+    text-align: left;
   }
 }

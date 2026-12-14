@@ -25,8 +25,18 @@ import {
   createToaster,
   useSound,
 } from '@bruceblay/materia-ui';
+import { EventIllustration } from './components/EventIllustration';
+import { HelenaAvatar } from './components/HelenaAvatar';
 import { ENDINGS, INITIAL_STATE, ITEMS, SCENES, getPartyStatus } from './game/story';
-import type { Choice, GameState, MakoTheme, WorldStats } from './game/types';
+import { PartyPortrait } from './game/portraits';
+import type {
+  AvatarMood,
+  Choice,
+  GameState,
+  MakoTheme,
+  PendingConsequence,
+  WorldStats,
+} from './game/types';
 
 const SAVE_KEY = 'rollback_game_save_v1';
 const THEME_KEY = 'rollback_mako_theme_v1';
@@ -42,8 +52,71 @@ const THEME_OPTIONS: ReadonlyArray<{ id: MakoTheme; label: string }> = [
   { id: 'gold', label: 'Gold Saucer' },
 ];
 
+const STAT_LABELS: Record<keyof WorldStats, string> = {
+  saude: 'SAÚDE',
+  infra: 'INFRA',
+  lucidez: 'LUCIDEZ',
+  maquina: 'CRONOS-97',
+};
+
 function clampStat(n: number): number {
   return Math.max(0, Math.min(100, Math.round(n)));
+}
+
+function getSceneMood(stats: WorldStats, sceneId: string): AvatarMood {
+  if (stats.saude <= 25 || stats.infra <= 25 || stats.lucidez <= 25) return 'critical';
+  if (
+    stats.saude <= 45 ||
+    stats.infra <= 45 ||
+    stats.lucidez <= 45 ||
+    sceneId === 'ato2_hospital_vacinas' ||
+    sceneId === 'ato3_falha_capacitor'
+  ) {
+    return 'worried';
+  }
+  if (
+    sceneId === 'ato3_noite_decisao' ||
+    sceneId === 'ato2_confronto_vitor' ||
+    sceneId === 'ato2_fliperama_radical'
+  ) {
+    return 'determined';
+  }
+  if (sceneId === 'ato1_locadora_vhs' || (stats.saude + stats.infra + stats.lucidez) / 3 >= 76) {
+    return 'happy';
+  }
+  return 'neutral';
+}
+
+function getConsequenceMood(
+  effects: Partial<WorldStats> | undefined,
+  nextStats: WorldStats,
+  endingId: string | null,
+): AvatarMood {
+  if (endingId === 'colapso_temporal') return 'critical';
+  if (nextStats.saude <= 25 || nextStats.infra <= 25 || nextStats.lucidez <= 25) return 'critical';
+  const net =
+    (effects?.saude ?? 0) +
+    (effects?.infra ?? 0) +
+    (effects?.lucidez ?? 0) +
+    (effects?.maquina ?? 0);
+  if (net >= 8) return 'happy';
+  if (net <= -4) return 'worried';
+  if ((effects?.maquina ?? 0) >= 8) return 'determined';
+  return 'neutral';
+}
+
+function getConsequenceTone(mood: AvatarMood): 'default' | 'positive' | 'negative' | 'warning' {
+  if (mood === 'happy') return 'positive';
+  if (mood === 'critical') return 'negative';
+  if (mood === 'worried') return 'warning';
+  return 'default';
+}
+
+function getEndingMood(endingId: string): AvatarMood {
+  if (endingId === 'commit_seletivo' || endingId === 'pacto_silencio') return 'happy';
+  if (endingId === 'rollforward_total') return 'determined';
+  if (endingId === 'anos_90_sempre') return 'worried';
+  return 'critical';
 }
 
 function loadSavedGame(): GameState | null {
@@ -116,6 +189,7 @@ export function App() {
   const [configOpen, setConfigOpen] = useState(false);
 
   const currentScene = SCENES[state.sceneId] ?? SCENES.ato1_despertar;
+  const pendingConsequence = state.pendingConsequence ?? null;
   const fullSceneText = useMemo(() => currentScene.paragraphs.join('\n\n'), [currentScene]);
   const party = useMemo(() => getPartyStatus(state), [state]);
 
@@ -134,14 +208,15 @@ export function App() {
     }
   }, [theme]);
 
-  // Optional typewriter effect on scene transition + scroll to top
+  // Scroll to top on scene/phase transition
   useEffect(() => {
     if (!state.started) return;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [state.sceneId, state.started, state.endingId]);
+  }, [state.sceneId, state.started, state.endingId, pendingConsequence]);
 
+  // Optional typewriter effect on scene transition
   useEffect(() => {
-    if (!state.started || state.endingId) return;
+    if (!state.started || state.endingId || pendingConsequence) return;
     if (!typewriterEnabled) {
       setRevealedChars(fullSceneText.length);
       return;
@@ -157,11 +232,11 @@ export function App() {
       });
     }, 18);
     return () => window.clearInterval(id);
-  }, [state.sceneId, state.started, state.endingId, typewriterEnabled, fullSceneText]);
+  }, [state.sceneId, state.started, state.endingId, pendingConsequence, typewriterEnabled, fullSceneText]);
 
   function startNewGame() {
     play('confirm');
-    const fresh: GameState = { ...INITIAL_STATE, started: true };
+    const fresh: GameState = { ...INITIAL_STATE, started: true, pendingConsequence: null };
     setState(fresh);
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(fresh));
@@ -198,7 +273,7 @@ export function App() {
   }
 
   function handleChoice(choiceId: string | null) {
-    if (!choiceId) return;
+    if (!choiceId || pendingConsequence) return;
     const choice = currentScene.choices.find((c) => c.id === choiceId);
     if (!choice) return;
 
@@ -224,8 +299,10 @@ export function App() {
     if (choice.removeItem) {
       nextInventory = nextInventory.filter((id) => id !== choice.removeItem);
     }
+    let addedItem: Choice['addItem'];
     if (choice.addItem && !nextInventory.includes(choice.addItem)) {
       nextInventory.push(choice.addItem);
+      addedItem = choice.addItem;
       toaster.success('Item Obtido', {
         description: ITEMS[choice.addItem].name,
       });
@@ -240,14 +317,24 @@ export function App() {
       !choice.endingId && (nextStats.saude <= 10 || nextStats.infra <= 10 || nextStats.lucidez <= 10);
 
     const resolvedEndingId = choice.endingId ?? (collapsed ? 'colapso_temporal' : null);
-    const nextScene = SCENES[choice.nextSceneId];
+
+    const consequence: PendingConsequence = {
+      sceneId: currentScene.id,
+      sceneTitle: currentScene.title,
+      sceneLocation: currentScene.location,
+      sceneDay: currentScene.day,
+      choiceLabel: choice.label,
+      outcomeText: choice.outcomeText,
+      effects: choice.effects,
+      addedItem,
+      removedItem: choice.removeItem,
+      nextSceneId: choice.nextSceneId,
+      endingId: resolvedEndingId,
+      mood: getConsequenceMood(choice.effects, nextStats, resolvedEndingId),
+    };
 
     const nextState: GameState = {
       ...state,
-      sceneId: resolvedEndingId ? state.sceneId : choice.nextSceneId,
-      day: nextScene ? nextScene.day : state.day,
-      act: nextScene ? nextScene.act : state.act,
-      location: nextScene ? nextScene.location : state.location,
       stats: nextStats,
       inventory: nextInventory,
       flags: nextFlags,
@@ -262,7 +349,32 @@ export function App() {
           outcome: choice.outcomeText,
         },
       ],
-      endingId: resolvedEndingId,
+      pendingConsequence: consequence,
+    };
+
+    setState(nextState);
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(nextState));
+      setHasSave(true);
+    } catch {
+      // ignore
+    }
+  }
+
+  function handleAdvanceFromConsequence() {
+    if (!pendingConsequence) return;
+    play('confirm');
+
+    const nextScene = SCENES[pendingConsequence.nextSceneId];
+    const nextState: GameState = {
+      ...state,
+      sceneId: pendingConsequence.endingId ? state.sceneId : pendingConsequence.nextSceneId,
+      day: nextScene ? nextScene.day : state.day,
+      act: nextScene ? nextScene.act : state.act,
+      location: nextScene ? nextScene.location : state.location,
+      endingId: pendingConsequence.endingId,
+      pendingConsequence: null,
+      lastDeltas: null,
     };
 
     setState(nextState);
@@ -295,6 +407,12 @@ export function App() {
               ROLLBACK
             </h1>
             <p className="rb-tagline">O MUNDO VOLTOU AOS ANOS 90. AS MEMÓRIAS NÃO.</p>
+
+            <div className="rb-title-stage">
+              <EventIllustration sceneId="title_cronos" stamp="CRONOS-97 // ONLINE" />
+              <HelenaAvatar mood="determined" size="md" caption="PROTAGONISTA" />
+            </div>
+
             <p className="rb-premise">
               Cansados das redes sociais infinitas e da hiperexposição à inteligência artificial,
               você e mais três pessoas ativaram uma máquina capaz de dar <strong>rollback</strong> na
@@ -361,6 +479,7 @@ export function App() {
   // ==================== ENDING SCREEN ====================
   if (state.endingId) {
     const ending = ENDINGS[state.endingId] ?? ENDINGS.colapso_temporal;
+    const endingMood = getEndingMood(ending.id);
     return (
       <div className="rb-shell">
         <div className="rb-ending-wrap">
@@ -381,6 +500,16 @@ export function App() {
             <p className="rb-tagline" style={{ textAlign: 'left', marginBottom: 14 }}>
               {ending.subtitle}
             </p>
+
+            <div className="rb-stage-grid" style={{ marginBottom: 14 }}>
+              <EventIllustration
+                sceneId={ending.id}
+                tone={ending.tone === 'destructive' ? 'negative' : 'positive'}
+                stamp={ending.code}
+              />
+              <HelenaAvatar mood={endingMood} size="md" />
+            </div>
+
             <Separator />
             <div className="rb-prose" style={{ marginTop: 14 }}>
               {ending.paragraphs.map((p, idx) => (
@@ -440,6 +569,8 @@ export function App() {
   // ==================== MAIN GAMEPLAY SCREEN ====================
   const visibleText = typewriterEnabled ? fullSceneText.slice(0, revealedChars) : fullSceneText;
   const isTyping = typewriterEnabled && revealedChars < fullSceneText.length;
+  const sceneMood = getSceneMood(state.stats, currentScene.id);
+  const nextScenePreview = pendingConsequence ? SCENES[pendingConsequence.nextSceneId] : null;
 
   return (
     <div className="rb-shell">
@@ -490,79 +621,214 @@ export function App() {
 
       {/* Main 2-column content */}
       <div className="rb-main-grid">
-        {/* Left: Narrative + Choices */}
+        {/* Left: Phase 1 (Current Scene) OR Phase 2 (Action Consequence) */}
         <div className="rb-story-col">
-          {state.lastOutcome && (
-            <Alert variant="default">
-              <AlertTitle>CONSEQUÊNCIA RECENTE</AlertTitle>
-              <AlertDescription className="rb-outcome-text">{state.lastOutcome}</AlertDescription>
-            </Alert>
-          )}
-
-          <Window>
-            <div className="rb-scene-header">
-              <h2 className="rb-scene-title">{currentScene.title}</h2>
-              <Badge variant="yellow">ANO INFRA: 1997</Badge>
-            </div>
-
-            <div className="rb-speaker-tag">
-              <span>▸ {currentScene.speaker}</span>
-              {isTyping && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setRevealedChars(fullSceneText.length)}
-                >
-                  Pular texto
-                </Button>
-              )}
-            </div>
-
-            <div className="rb-prose">{visibleText}</div>
-
-            {currentScene.alert && (
-              <div style={{ marginTop: 14 }}>
-                <Alert variant={currentScene.alert.variant}>
-                  <AlertTitle>{currentScene.alert.title}</AlertTitle>
-                  <AlertDescription className="rb-outcome-text">
-                    {currentScene.alert.description}
-                  </AlertDescription>
-                </Alert>
-              </div>
-            )}
-          </Window>
-
-          <Window>
-            <div className="rb-choices-title">
-              <span>COMANDOS DISPONÍVEIS</span>
-              <span style={{ color: 'var(--mako-ink-yellow)' }}>↑ ↓ + ENTER</span>
-            </div>
-            <Command
-              key={currentScene.id}
-              aria-label="Escolhas da cena"
-              onValueChange={handleChoice}
-            >
-              {currentScene.choices.map((choice) => {
-                const { available, reason } = checkChoiceAvailability(choice, state);
-                return (
-                  <CommandItem
-                    key={choice.id}
-                    value={choice.id}
-                    disabled={!available}
-                    quantity={choice.costLabel}
+          {pendingConsequence ? (
+            <>
+              <Window className="rb-consequence-window">
+                <div className="rb-scene-header">
+                  <h2 className="rb-scene-title">{pendingConsequence.sceneTitle}</h2>
+                  <Badge
+                    variant={
+                      pendingConsequence.mood === 'critical'
+                        ? 'destructive'
+                        : pendingConsequence.mood === 'happy'
+                          ? 'cyan'
+                          : 'yellow'
+                    }
                   >
-                    <span className="rb-choice-label">{choice.label}</span>
-                    {available && choice.hint && (
-                      <span className="rb-choice-hint">{choice.hint}</span>
-                    )}
-                    {!available && reason && (
-                      <span className="rb-choice-hint rb-choice-locked">🔒 {reason}</span>
-                    )}
+                    CONSEQUÊNCIA DA AÇÃO
+                  </Badge>
+                </div>
+
+                <div className="rb-stage-grid">
+                  <EventIllustration
+                    sceneId={pendingConsequence.sceneId}
+                    tone={getConsequenceTone(pendingConsequence.mood)}
+                    stamp={`DIA ${String(pendingConsequence.sceneDay).padStart(2, '0')} · RESULTADO`}
+                  />
+                  <HelenaAvatar
+                    mood={pendingConsequence.mood}
+                    speaking
+                    reacting
+                    size="md"
+                  />
+                </div>
+
+                <div className="rb-action-recap">
+                  <span className="rb-action-recap-label">AÇÃO EXECUTADA</span>
+                  <span className="rb-action-recap-text">{pendingConsequence.choiceLabel}</span>
+                </div>
+
+                <div className="rb-prose rb-consequence-prose">
+                  {pendingConsequence.outcomeText}
+                </div>
+
+                {/* Stat Deltas & Item Changes Summary */}
+                <div className="rb-impact-strip">
+                  {pendingConsequence.effects &&
+                    (Object.keys(pendingConsequence.effects) as Array<keyof WorldStats>).map((key) => {
+                      const val = pendingConsequence.effects?.[key];
+                      if (!val) return null;
+                      return (
+                        <span
+                          key={key}
+                          className={`rb-impact-pill ${val > 0 ? 'rb-impact-pos' : 'rb-impact-neg'}`}
+                        >
+                          {STAT_LABELS[key]} {val > 0 ? `+${val}` : val}
+                        </span>
+                      );
+                    })}
+                  {pendingConsequence.addedItem && (
+                    <span className="rb-impact-pill rb-impact-item">
+                      + {ITEMS[pendingConsequence.addedItem].name}
+                    </span>
+                  )}
+                  {pendingConsequence.removedItem && (
+                    <span className="rb-impact-pill rb-impact-neg">
+                      - {ITEMS[pendingConsequence.removedItem].name}
+                    </span>
+                  )}
+                </div>
+
+                {pendingConsequence.endingId === 'colapso_temporal' && (
+                  <div style={{ marginTop: 12 }}>
+                    <Alert variant="destructive">
+                      <AlertTitle>ALERTA CRÍTICO: COLAPSO DETECTADO</AlertTitle>
+                      <AlertDescription className="rb-outcome-text">
+                        Um dos indicadores vitais do mundo caiu para 10% ou menos. A linha do tempo
+                        não suportou o impacto.
+                      </AlertDescription>
+                    </Alert>
+                  </div>
+                )}
+              </Window>
+
+              <Window>
+                <div className="rb-choices-title">
+                  <span>PRÓXIMO PASSO</span>
+                  <span style={{ color: 'var(--mako-ink-yellow)' }}>ENTER</span>
+                </div>
+                <Command
+                  key={`continue-${pendingConsequence.sceneId}-${state.journal.length}`}
+                  aria-label="Continuar após consequência"
+                  onValueChange={() => handleAdvanceFromConsequence()}
+                >
+                  <CommandItem
+                    value="continue"
+                    quantity={
+                      pendingConsequence.endingId
+                        ? 'DESFECHO'
+                        : nextScenePreview
+                          ? `DIA ${String(nextScenePreview.day).padStart(2, '0')}`
+                          : 'AVANÇAR'
+                    }
+                  >
+                    <span className="rb-choice-label">
+                      {pendingConsequence.endingId
+                        ? 'Ver Desfecho Final →'
+                        : nextScenePreview
+                          ? `Avançar para: ${nextScenePreview.title} →`
+                          : 'Continuar →'}
+                    </span>
+                    <span className="rb-choice-hint">
+                      {pendingConsequence.endingId
+                        ? 'A decisão selou o destino da linha do tempo.'
+                        : nextScenePreview
+                          ? `${nextScenePreview.location} · ${nextScenePreview.act}`
+                          : 'Seguir para o próximo evento.'}
+                    </span>
                   </CommandItem>
-                );
-              })}
-            </Command>
-          </Window>
+                </Command>
+              </Window>
+            </>
+          ) : (
+            <>
+              <Window>
+                <div className="rb-scene-header">
+                  <h2 className="rb-scene-title">{currentScene.title}</h2>
+                  <Badge variant="yellow">ANO INFRA: 1997</Badge>
+                </div>
+
+                <div className="rb-stage-grid">
+                  <EventIllustration
+                    sceneId={currentScene.id}
+                    tone={
+                      currentScene.alert?.variant === 'destructive'
+                        ? 'negative'
+                        : currentScene.alert?.variant === 'warning'
+                          ? 'warning'
+                          : 'default'
+                    }
+                    stamp={`DIA ${String(currentScene.day).padStart(2, '0')} · CENA ATUAL`}
+                  />
+                  <HelenaAvatar
+                    mood={sceneMood}
+                    speaking={isTyping}
+                    size="md"
+                  />
+                </div>
+
+                <div className="rb-speaker-tag">
+                  <span>▸ {currentScene.speaker}</span>
+                  {isTyping && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setRevealedChars(fullSceneText.length)}
+                    >
+                      Pular texto
+                    </Button>
+                  )}
+                </div>
+
+                <div className="rb-prose">{visibleText}</div>
+
+                {currentScene.alert && (
+                  <div style={{ marginTop: 14 }}>
+                    <Alert variant={currentScene.alert.variant}>
+                      <AlertTitle>{currentScene.alert.title}</AlertTitle>
+                      <AlertDescription className="rb-outcome-text">
+                        {currentScene.alert.description}
+                      </AlertDescription>
+                    </Alert>
+                  </div>
+                )}
+              </Window>
+
+              <Window>
+                <div className="rb-choices-title">
+                  <span>COMANDOS DISPONÍVEIS</span>
+                  <span style={{ color: 'var(--mako-ink-yellow)' }}>↑ ↓ + ENTER</span>
+                </div>
+                <Command
+                  key={currentScene.id}
+                  aria-label="Escolhas da cena"
+                  onValueChange={handleChoice}
+                >
+                  {currentScene.choices.map((choice) => {
+                    const { available, reason } = checkChoiceAvailability(choice, state);
+                    return (
+                      <CommandItem
+                        key={choice.id}
+                        value={choice.id}
+                        disabled={!available}
+                        quantity={choice.costLabel}
+                      >
+                        <span className="rb-choice-label">{choice.label}</span>
+                        {available && choice.hint && (
+                          <span className="rb-choice-hint">{choice.hint}</span>
+                        )}
+                        {!available && reason && (
+                          <span className="rb-choice-hint rb-choice-locked">🔒 {reason}</span>
+                        )}
+                      </CommandItem>
+                    );
+                  })}
+                </Command>
+              </Window>
+            </>
+          )}
         </div>
 
         {/* Right: World Gauges + Inventory + Counters */}
@@ -677,6 +943,7 @@ export function App() {
                     maxMp={member.maxMp}
                     expPercent={member.affinity}
                     limitPercent={member.id === 'helena' ? state.stats.maquina : member.affinity}
+                    portrait={<PartyPortrait id={member.id} />}
                   />
                   <div className="rb-party-stance">
                     <strong>{member.role}:</strong> {member.stance}
@@ -688,6 +955,8 @@ export function App() {
             <StatTable
               rows={[
                 { label: 'Apoiou Dr. Caio', value: state.flags.apoiou_caio ? 'SIM' : 'NÃO' },
+                { label: 'Cooperativa Motoboys', value: state.flags.cooperativa_motoboys ? 'ATIVA (BIPE)' : state.flags.rota_remedios ? 'ROTA MÉDICA' : 'PENDENTE' },
+                { label: 'Movimento Zero-Rede', value: state.flags.acalmou_fliperama ? 'CONTIDO' : state.flags.blindou_porao ? 'INFILTRADO' : 'PENDENTE' },
                 { label: 'Patch Seletivo', value: state.flags.patch_pronto ? 'COMPILADO' : state.flags.pegou_disquete ? 'EM DISQUETE' : 'AUSENTE' },
                 { label: 'Instituto Butantan', value: state.flags.entregou_butantan ? 'PROTOCOLOS ENTREGUES' : 'PENDENTE' },
                 { label: 'Central Telesp', value: state.flags.estabilizou_central ? 'ESTABILIZADA' : 'INSTÁVEL' },
