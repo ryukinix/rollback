@@ -1,0 +1,427 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+body.mako-root {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(28, 56, 128, 0.28), transparent 58%),
+    linear-gradient(180deg, #040610 0%, #000000 100%);
+  color: var(--mako-ink);
+  overflow-x: hidden;
+}
+
+.rb-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100vh;
+}
+
+.mako-window {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.mako-badge {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  height: auto;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* Title screen */
+.rb-title-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px 12px;
+}
+
+.rb-hero {
+  width: 100%;
+  max-width: 780px;
+  text-align: center;
+  padding: 28px 24px;
+}
+
+.rb-logo {
+  font-family: var(--mako-font-pixel);
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  letter-spacing: 0.14em;
+  color: var(--mako-ink-label-hi);
+  text-shadow: 3px 3px 0 #000, 0 0 18px rgba(56, 200, 232, 0.45);
+  margin: 0 0 10px 0;
+  line-height: 1.15;
+}
+
+.rb-tagline {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--mako-ink-yellow);
+  margin: 0 0 18px 0;
+  line-height: 1.4;
+}
+
+.rb-premise {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--mako-ink);
+  text-align: left;
+  max-width: 660px;
+  margin: 0 auto 20px auto;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.rb-title-menu {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* Top HUD */
+.rb-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rb-topbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.rb-brand {
+  font-family: var(--mako-font-pixel);
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  color: var(--mako-ink-label-hi);
+  margin: 0;
+}
+
+.rb-location-meta {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.9rem;
+  color: var(--mako-ink-yellow);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.rb-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Main 2-column RPG layout */
+.rb-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 0.95fr);
+  gap: 14px;
+  align-items: start;
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .rb-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rb-story-col,
+.rb-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Readable narrative prose inside FF7 windows */
+.rb-scene-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.rb-scene-title {
+  font-family: var(--mako-font-pixel);
+  font-size: 1.05rem;
+  color: var(--mako-ink-label-hi);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.rb-prose {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 1.02rem;
+  line-height: 1.68;
+  color: var(--mako-ink);
+  text-shadow: 1px 1px 0 #000;
+  white-space: pre-line;
+}
+
+.rb-prose p {
+  margin: 0 0 12px 0;
+}
+
+.rb-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.rb-speaker-tag {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.82rem;
+  color: var(--mako-ink-yellow);
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rb-choices-title {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.82rem;
+  color: var(--mako-ink-label);
+  letter-spacing: 0.08em;
+  margin: 0 0 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rb-choice-label {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.96rem;
+  line-height: 1.38;
+  font-weight: 700;
+  display: block;
+}
+
+.rb-choice-hint {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--mako-ink-label);
+  display: block;
+  margin-top: 2px;
+}
+
+.rb-choice-locked {
+  color: var(--mako-ink-red);
+}
+
+.mako-cmd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mako-cmd-qty {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  color: var(--mako-ink-yellow);
+  margin-left: 10px;
+}
+
+/* Gauges panel */
+.rb-panel-title {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.84rem;
+  color: var(--mako-ink-label-hi);
+  letter-spacing: 0.08em;
+  margin: 0 0 10px 0;
+}
+
+.rb-gauges-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rb-gauge-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rb-delta-chip {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.72rem;
+  margin-left: 6px;
+}
+
+.rb-delta-pos {
+  color: var(--mako-ink-green);
+}
+
+.rb-delta-neg {
+  color: var(--mako-ink-red);
+}
+
+/* Inventory */
+.rb-inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rb-item-row {
+  padding: 6px 8px;
+  border: 1px solid rgba(124, 244, 255, 0.18);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.rb-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--mako-ink);
+}
+
+.rb-item-desc {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #b8c2d8;
+  margin-top: 3px;
+}
+
+/* Outcome banner */
+.rb-outcome-text {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--mako-ink);
+}
+
+/* Modals */
+.rb-modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+.rb-party-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.rb-party-stance {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #c8d2ea;
+  margin-top: 6px;
+}
+
+.rb-journal-entry {
+  border-left: 3px solid var(--mako-ink-label);
+  padding-left: 10px;
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.88rem;
+  line-height: 1.48;
+}
+
+.rb-journal-meta {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.72rem;
+  color: var(--mako-ink-yellow);
+  margin-bottom: 4px;
+}
+
+.rb-config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.95rem;
+}
+
+.rb-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+/* Ending screen */
+.rb-ending-wrap {
+  max-width: 880px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rb-epilogue {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--mako-ink-yellow);
+  text-align: center;
+  margin: 8px 0 0 0;
+}
+
+.rb-footer {
+  text-align: center;
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--mako-ink-muted);
+  padding: 6px 0;
+}
+
+@media (max-width: 600px) {
+  .rb-shell {
+    padding: 10px;
+  }
+
+  .rb-title-screen {
+    padding: 12px 0;
+  }
+
+  .rb-hero {
+    padding: 20px 14px;
+  }
+
+  .mako-badge {
+    font-size: clamp(1rem, 5vw, 1.4rem);
+  }
+}
