@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   AlertDescription,
@@ -37,6 +37,8 @@ import type {
   PendingConsequence,
   WorldStats,
 } from './game/types';
+
+const CronosIntro3D = lazy(() => import('./components/CronosIntro3D'));
 
 const SAVE_KEY = 'rollback_game_save_v1';
 const THEME_KEY = 'rollback_mako_theme_v1';
@@ -187,6 +189,7 @@ export function App() {
   const [partyOpen, setPartyOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
 
   const currentScene = SCENES[state.sceneId] ?? SCENES.ato1_despertar;
   const pendingConsequence = state.pendingConsequence ?? null;
@@ -396,6 +399,28 @@ export function App() {
     );
   }
 
+  // ==================== 3D INTRO (THREE.JS) ====================
+  if (showIntro && !state.started) {
+    return (
+      <Suspense
+        fallback={
+          <div className="rb-intro-overlay">
+            <div className="rb-intro-fallback">
+              <p>Carregando Núcleo Cronos-97 (3D)...</p>
+            </div>
+          </div>
+        }
+      >
+        <CronosIntro3D
+          onComplete={() => {
+            play('confirm');
+            setShowIntro(false);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   // ==================== TITLE SCREEN ====================
   if (!state.started) {
     return (
@@ -438,7 +463,10 @@ export function App() {
               onValueChange={(val) => {
                 if (val === 'new') startNewGame();
                 else if (val === 'continue') continueSavedGame();
-                else if (val === 'config') {
+                else if (val === 'intro') {
+                  play('confirm');
+                  setShowIntro(true);
+                } else if (val === 'config') {
                   play('modalOpen');
                   setConfigOpen(true);
                 }
@@ -449,6 +477,9 @@ export function App() {
               </CommandItem>
               <CommandItem value="continue" disabled={!hasSave} quantity={hasSave ? 'SAVE 01' : 'VAZIO'}>
                 Continuar
+              </CommandItem>
+              <CommandItem value="intro" quantity="3D">
+                Rever Intro Cronos-97
               </CommandItem>
               <CommandItem value="config" quantity={theme.toUpperCase()}>
                 Configurar Janela &amp; Som

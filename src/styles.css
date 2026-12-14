@@ -809,4 +809,176 @@ body.mako-root {
   .rb-avatar-meta {
     text-align: left;
   }
+
+  .rb-intro-hud-top {
+    padding: 10px 12px;
+  }
+
+  .rb-intro-year {
+    font-size: 1rem;
+  }
+
+  .rb-intro-hud-bottom {
+    padding: 0 12px 14px;
+  }
+
+  .rb-intro-phase-btn {
+    font-size: 0.58rem;
+    padding: 4px 6px;
+  }
+}
+
+/* ==================== 3D INTRO OVERLAY (THREE.JS) ==================== */
+.rb-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #050814;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rb-intro-canvas-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rb-intro-fallback {
+  position: relative;
+  z-index: 2;
+  margin: auto;
+  text-align: center;
+  padding: 24px;
+  color: var(--mako-ink);
+  font-family: 'Courier New', Consolas, monospace;
+}
+
+.rb-intro-hud-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 22px;
+  background: linear-gradient(to bottom, rgba(4, 8, 22, 0.85), rgba(4, 8, 22, 0));
+}
+
+.rb-intro-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rb-intro-year {
+  font-family: var(--mako-font-pixel);
+  font-size: 1.35rem;
+  letter-spacing: 0.1em;
+  color: #cfe8ff;
+  text-shadow: 0 0 12px rgba(68, 229, 255, 0.55);
+}
+
+.rb-year-1997 {
+  color: var(--mako-ink-yellow);
+  text-shadow: 0 0 14px rgba(255, 217, 102, 0.85);
+}
+
+.rb-intro-hud-bottom {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px 20px;
+  background: linear-gradient(to top, rgba(4, 8, 22, 0.92) 55%, rgba(4, 8, 22, 0));
+}
+
+.rb-intro-phases {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rb-intro-phase-btn {
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid rgba(124, 244, 255, 0.35);
+  background: rgba(6, 15, 36, 0.78);
+  color: #9dc2e6;
+  font-family: var(--mako-font-pixel);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  padding: 5px 9px;
+  border-radius: 4px;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.rb-intro-phase-btn:hover {
+  border-color: rgba(124, 244, 255, 0.75);
+  color: #ffffff;
+}
+
+.rb-intro-phase-btn.is-active {
+  border-color: var(--mako-ink-yellow);
+  background: rgba(24, 48, 92, 0.92);
+  color: var(--mako-ink-yellow);
+}
+
+.rb-intro-caption-box {
+  width: 100%;
+  max-width: 720px;
+  padding: 12px 16px;
+  border: 2px solid rgba(124, 244, 255, 0.45);
+  border-radius: 6px;
+  background: rgba(7, 15, 38, 0.86);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.7);
+}
+
+.rb-intro-caption-title {
+  font-family: var(--mako-font-pixel);
+  font-size: 0.82rem;
+  letter-spacing: 0.07em;
+  color: var(--mako-ink-label-hi);
+  margin-bottom: 5px;
+}
+
+.rb-intro-caption-sub {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--mako-ink);
+}
+
+.rb-intro-progress-track {
+  margin-top: 10px;
+  height: 5px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.rb-intro-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #44e5ff, #ffd966);
+  transition: width 0.08s linear;
+}
+
+.rb-intro-cta {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rb-intro-hint {
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 0.78rem;
+  color: #8eaad0;
 }
